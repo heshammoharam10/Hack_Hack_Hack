@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>!! SYSTEM HACKED — HACKER ATTACK !!</title>
+<style>
+  :root{ --bg:#000; --lime:#7CFC00; --accent:#ff3b5c; --muted:rgba(124,252,0,0.06) }
+  html,body{height:100%;margin:0;background:#000;color:var(--lime);font-family:"Courier New",monospace;overflow:hidden}
+  /* خلفية ثنائية (matrix) */
+  #matrixCanvas{ position:fixed; inset:0; z-index:1; opacity:0.22; filter: blur(0.5px) contrast(1.1); }
+  .wrap{position:relative; z-index:3; padding:18px; display:flex; flex-direction:column; gap:12px; height:100%}
+  h1{color:var(--accent); text-align:center; font-size:2rem; margin:6px 0; text-shadow:0 0 22px rgba(255,59,92,0.18)}
+  .subhead{ color:#fff; text-align:center; font-size:0.95rem; margin-bottom:6px; opacity:0.95 }
+  .console{background:linear-gradient(180deg, rgba(0,0,0,0.85), #050505); border:1px solid var(--muted); padding:14px; height:48vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,0.7); color:#dbe7ff; font-size:1rem; line-height:1.5; z-index:4}
+  .line{opacity:0; white-space:pre-wrap}
+  .status{color:rgba(255,106,106,0.95);font-weight:700;margin-top:6px; z-index:4}
+  .decoys{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; z-index:4}
+  .decoy{padding:8px 12px;border-radius:8px;border:2px dashed rgba(255,255,255,0.04);cursor:pointer;color:#fff;background:rgba(255,255,255,0.02);font-weight:700}
+  .decoy:hover{transform:translateY(-4px)}
+  .fatal{ position:fixed; inset:0; background:rgba(12,0,0,0.96); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; z-index:9998; color:#fff; text-align:center; padding:20px; display:none;}
+  .fatal .big{font-size:2rem; color:var(--accent); text-shadow:0 0 30px rgba(255,59,92,0.25)}
+  .tiny{color:rgba(255,255,255,0.6)}
+
+  /* زر الهروب ظاهر مكتوب جواه 'هروب' */
+  #stealthLeft {
+    position: fixed;
+    left: 8px;
+    bottom: 8px;
+    width: 36px;
+    height: 18px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.04);
+    cursor:pointer;
+    z-index:9999;
+    transition: all .12s ease;
+    opacity: 0.18;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    color:#fff;
+    font-weight:800;
+    letter-spacing:0.6px;
+    box-shadow: inset 0 -6px 18px rgba(0,0,0,0.5);
+    backdrop-filter: blur(2px);
+  }
+  #stealthLeft.revealed{ opacity: 0.98; transform: scale(1.06); box-shadow:0 8px 30px rgba(255,59,92,0.12) }
+
+  /* تأثير وميض أحمر فوق المحتوى لتعزيز الإحساس بالخطر */
+  #redFlash { position:fixed; inset:0; background:rgba(255,59,92,0.0); z-index:9997; pointer-events:none; transition: background .12s linear; }
+  /* responsive */
+  @media (max-width:720px){
+    .console{height:44vh; font-size:0.95rem}
+    h1{font-size:1.6rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- canvas للـ 0/1 المتحرك -->
+<canvas id="matrixCanvas"></canvas>
+
+<div id="redFlash"></div>
+
+<div class="wrap" role="main">
+  <h1>!! SYSTEM HACKED — HACKER ATTACK !!</h1>
+  <div class="subhead">النظام اتعرض لهجوم — البيانات تالفة بدرجة كبيرة. حاولت الآليات الأوتوماتيكية الاسترجاع لكن فشلت.</div>
+
+  <div class="console" id="console" aria-live="polite" aria-atomic="false"></div>
+
+  <div class="decoys" aria-hidden="false">
+    <div class="decoy" onclick="decoy(1)">attempt_repair.exe</div>
+    <div class="decoy" onclick="decoy(2)">master_key.txt</div>
+    <div class="decoy" onclick="decoy(3)">restore_backup.bat</div>
+    <div class="decoy" onclick="decoy(4)">contact_admin.now</div>
+    <div class="decoy" onclick="decoy(5)">run_full_scan</div>
+  </div>
+
+  <div class="status" id="status">SYSTEM: corruption level — CRITICAL (no automated restore)</div>
+</div>
+
+<!-- fatal overlay -->
+<div class="fatal" id="fatal">
+  <div class="big">نظام تالف نهائيًا — لا يوجد استرجاع</div>
+  <div class="tiny">النسخ الاحتياطي متضررة أو مفقودة؛ أي محاولة استرجاع أوتوماتيكي قد تسبب فقدان نهائي للبيانات.</div>
+  <button style="padding:10px 16px;border-radius:10px;border:none;background:#ff3b5c;color:#fff;cursor:pointer" onclick="dismissFatal()">إقفال الرسالة</button>
+</div>
+
+<!-- الزر الظهورى على الشمال - مكتوب "هروب" -->
+<div id="stealthLeft" title="هروب" data-hint="اضغطي 4 مرات سريعة">هروب</div>
+
+<script>
+/* ====== const lines (يطلب إنهم يظلّوا كما هم) ====== */
+const lines = [
+  "[00:00:01] BOOT -> kernel mismatch detected",
+  "[00:00:02] FILES -> corrupted index 0xF3E1",
+  "[00:00:03] SNAPSHOT -> not found: /snapshots/2025-10-31",
+  "[00:00:04] WATCHDOG -> tamper detected on RAID array",
+  "[00:00:06] ALERT -> multiple erase signatures detected",
+  "[00:00:08] VERIFY -> parity failed across nodes",
+  "[00:00:10] ATTEMPT -> auto-restore aborted (data integrity risk)",
+  "[00:00:12] LOG -> root keys destroyed (irrevocable)",
+  "[00:00:14] SYSTEM -> fallback disabled by attacker (kill-switch)",
+  "[00:00:16] FINAL -> recovery improbably low (<0.001%)",
+  "!!! SYSTEM STATUS: PERMANENT_CORRUPTION !!!"
+];
+
+/* ==== translations عربي للعرض (لو عايز تطبع عربي) ==== */
+const translations = [
+  "[00:00:01] بدء التشغيل -> اكتشاف عدم تطابق بالنواة",
+  "[00:00:02] الملفات -> فهرس تالف 0xF3E1",
+  "[00:00:03] لقطة النظام -> غير موجودة: /snapshots/2025-10-31",
+  "[00:00:04] المراقب -> اكتشاف تلاعب في مصفوفة RAID",
+  "[00:00:06] تنبيه -> تم الكشف عن توقيعات مسح متعددة",
+  "[00:00:08] التحقق -> فشل التماثل عبر العقد",
+  "[00:00:10] محاولة -> تم إلغاء الاستعادة التلقائية (مخاطرة تكامل البيانات)",
+  "[00:00:12] سجل -> مفاتيح الجذر مدمرة (لا رجعة فيها)",
+  "[00:00:14] النظام -> آلية التراجع معطلة من قبل المهاجم (kill-switch)",
+  "[00:00:16] نهائي -> احتمالية الاسترجاع شبه معدومة (<0.001%)",
+  "!!! حالة النظام: تلف دائم !!!"
+];
+
+/* console handling */
+const consoleEl = document.getElementById('console');
+const statusEl = document.getElementById('status');
+const stealthL = document.getElementById('stealthLeft');
+const fatal = document.getElementById('fatal');
+const redFlash = document.getElementById('redFlash');
+
+/* typing lines بالعربي (عرض للمستخدم) مع تأثير الكتابة */
+let idx = 0;
+function typeLines() {
+  if (idx >= lines.length) {
+    // بعد ما تخلص رسائل اللوج، خلي شاشة fatal تطلع وبرضه شغل التيار الثنائي يشتد
+    setTimeout(()=>{ fatal.style.display='flex'; }, 900);
+    // شغل وميض درامي
+    flashRed();
+    return;
+  }
+  const line = document.createElement('div');
+  line.className = 'line';
+  consoleEl.appendChild(line);
+  const displayText = translations[idx] || lines[idx];
+  let p=0;
+  const t = setInterval(()=>{
+    line.textContent += displayText[p++] || '';
+    consoleEl.scrollTop = consoleEl.scrollHeight;
+    if (p > displayText.length){ clearInterval(t); line.style.opacity=1; idx++; setTimeout(typeLines, 420); }
+  }, 26);
+}
+typeLines();
+
+/* اضافات ثنائية تكتب بسرعة في Console (0/1 stream) */
+setInterval(()=>{
+  // كل ثانية ضيف مجموعة من 0/1 بسرعة
+  let row='';
+  for(let i=0;i<48;i++) row += Math.random() > 0.5 ? '1' : '0';
+  const r = document.createElement('div');
+  r.className='line';
+  r.style.opacity = 1;
+  r.textContent = row;
+  consoleEl.appendChild(r);
+  // limit console lines
+  while(consoleEl.children.length > 200) consoleEl.removeChild(consoleEl.firstChild);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}, 850); // تردد سطري
+
+/* إضافات أثرية عشوائية */
+setInterval(()=> {
+  if(Math.random() > 0.86){
+    const d=document.createElement('div'); d.className='line'; d.textContent = "[TRACE] 0x" + Math.floor(Math.random()*0xFFFFF).toString(16);
+    d.style.opacity=1; consoleEl.appendChild(d); consoleEl.scrollTop=consoleEl.scrollHeight;
+  }
+}, 1500);
+
+/* decoy links behavior */
+function decoy(n){
+  consoleEl.innerHTML += `[DECOY] محاولة فتح مورد وهمي #${n} ... فشل. لا تستخدم موارد غير موثوقة.\n`;
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+  statusEl.textContent = "النظام: التكامل غير مستقر — لا تقم بمحاولات سريعة";
+  stealthL.style.opacity = 0.06;
+  stealthL.classList.remove('revealed');
+}
+
+/* شاشة fatal dismiss */
+function dismissFatal(){ fatal.style.display='none'; consoleEl.innerHTML += "[INFO] تم إغلاق رسالة الفشل. وضع المحاولة اليدوية مفعل.\n"; consoleEl.scrollTop = consoleEl.scrollHeight; }
+
+/* ========= matrix canvas (خلفية 0/1 متحركة) ========== */
+const canvas = document.getElementById('matrixCanvas');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; initCols(); }
+window.addEventListener('resize', resize);
+
+let columns = [], fontSize = 14, cols=0;
+function initCols(){
+  fontSize = Math.max(10, Math.floor(window.innerWidth / 120)); // ضبط حجم حرف تقريبي
+  cols = Math.floor(window.innerWidth / fontSize);
+  columns = new Array(cols).fill(0).map(()=> Math.floor(Math.random()*canvas.height));
+}
+resize();
+
+function drawMatrix(){
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = 'rgba(124,252,0,0.85)';
+  ctx.font = `${Math.max(10,fontSize)}px monospace`;
+  for(let i=0;i<cols;i++){
+    const text = Math.random() > 0.6 ? '1' : '0';
+    ctx.fillText(text, i*fontSize, columns[i]*fontSize);
+    columns[i] = (columns[i] + 1) % Math.floor(canvas.height / fontSize);
+  }
+  requestAnimationFrame(drawMatrix);
+}
+drawMatrix();
+
+/* وميض أحمر درامي */
+function flashRed(){
+  redFlash.style.background = 'rgba(255,59,92,0.06)';
+  setTimeout(()=> redFlash.style.background = 'rgba(255,59,92,0.0)', 220);
+  setTimeout(()=> redFlash.style.background = 'rgba(255,59,92,0.08)', 650);
+  setTimeout(()=> redFlash.style.background = 'rgba(255,59,92,0.0)', 1100);
+}
+
+/* ===== زر الهروب: 4 ضغطات سريعة كما طلبت ===== */
+let clicks=0, last=0;
+stealthL.addEventListener('click',(e)=>{
+  const now = Date.now();
+  if(now - last > 1000) clicks = 0;
+  clicks++; last = now;
+  stealthL.classList.add('revealed');
+  setTimeout(()=> stealthL.classList.remove('revealed'), 700);
+  if(clicks >= 4){
+    consoleEl.innerHTML += "[UNLOCK] تم تفعيل العقدة اليدوية الصغيرة — جاري النقل إلى البداية...\n";
+    consoleEl.scrollTop = consoleEl.scrollHeight;
+    stealthL.style.background = "linear-gradient(90deg,#7CFC00,#ff3b5c)";
+    stealthL.style.opacity = 1;
+    setTimeout(()=> { document.body.style.filter = "brightness(1.2) contrast(1.2)"; }, 150);
+    setTimeout(()=> { window.location.href = "home.html"; }, 900); // غيّر لو اسم البدايه مختلف
+  }
+});
+
+/* كشف قرب الماوس للركن الأيسر السفلي علشان يظهر التلميح */
+document.addEventListener('mousemove',(e)=>{
+  const x = e.clientX, y = e.clientY;
+  if(x < 120 && (window.innerHeight - y) < 120){
+    stealthL.classList.add('revealed');
+  } else {
+    stealthL.classList.remove('revealed');
+  }
+});
+
+/* اختباري: اضغط 'h' يعرض التلميح */
+document.addEventListener('keydown',(e)=>{
+  if(e.key.toLowerCase() === 'h'){
+    stealthL.classList.add('revealed'); stealthL.style.opacity=0.95;
+    stealthL.setAttribute('data-hint','اختبار: اضغطي 4 مرات دلوقتي');
+    setTimeout(()=>{ stealthL.classList.remove('revealed'); stealthL.style.opacity=0.18; stealthL.removeAttribute('data-hint'); }, 2400);
+  }
+});
+</script>
+</body>
+</html>
